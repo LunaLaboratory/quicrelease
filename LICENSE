@@ -1,0 +1,21 @@
+# Mono Artifact License (MAL) v1.0
+
+Copyright (c) 2026 Neko-makura and contributors.
+
+This repository is released under the Mono Artifact License (MAL) version 1.0.
+
+The repository-level application declaration is as follows:
+
+- Status: finalized for repository use
+- Name: Mono Artifact License
+- Version: 1.0
+- Scope: all repository contents in LunaLaboratory/quicrelease unless a specific file or directory is separately declared otherwise
+- Grantor: Neko-makura
+- Application arguments: -open&by -software -docs -raw -human
+- Canonical text: `mal/MAL-DRAFT.md`
+- Specification: `mal/SPEC.md`
+- Review notes: `mal/REVIEW.md`
+
+Use of this repository is subject to the terms described in the MAL package in `mal/` and the application declaration above. Where a file or artifact is excluded by a more specific declaration, the more specific declaration applies.
+
+This file is the repository-level entry point for the license terms. The canonical interpretation and maintenance documents are located in the `mal/` directory.

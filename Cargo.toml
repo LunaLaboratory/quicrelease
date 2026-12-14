@@ -1,0 +1,43 @@
+[package]
+name = "quicrelease"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.98"
+description = "QuicRelease: publish and roll back web content without restarting your tunnel or edge (Rust, HTTP/1.1+HTTP/3, static+reverse proxy)"
+
+[[bin]]
+name = "quicrelease"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "fs", "net", "io-util", "sync", "time"] }
+hyper = { version = "1", features = ["server", "http1", "client"] }
+hyper-util = { version = "0.1", features = ["client", "client-legacy", "http1", "tokio"] }
+http = "1"
+http-body = "1"
+bytes = "1"
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+mime_guess = "2"
+arc-swap = "1"
+sha2 = "0.10"
+hex = "0.4"
+thiserror = "2"
+quinn = "0.11"
+h3 = "0.0"
+h3-quinn = "0.0"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = "1"
+rcgen = "0.13"
+axum = { version = "0.8", features = ["json"] }
+clap = { version = "4", features = ["derive"] }
+rand = "0.9"
+subtle = "2"
+httpdate = "1"
+tokio-util = { version = "0.7", features = ["io"] }
+time = { version = "0.3", features = ["formatting"] }
