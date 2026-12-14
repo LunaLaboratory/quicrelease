@@ -29,7 +29,12 @@ def check(cond, label):
         raise AssertionError(label)
 
 
-def raw_http1(host_header, path, extra_headers=None, port=12900):
+PORT_HTTP1 = 13900
+PORT_CONTROL = 13901
+PORT_H3 = 13903
+
+
+def raw_http1(host_header, path, extra_headers=None, port=PORT_HTTP1):
     headers = {"Host": host_header, "Connection": "close"}
     if extra_headers:
         headers.update(extra_headers)
@@ -75,7 +80,7 @@ def ws_roundtrip():
         "Sec-WebSocket-Version: 13\r\n"
         "\r\n"
     )
-    with socket.create_connection(("127.0.0.1", 12900), timeout=10) as s:
+    with socket.create_connection(("127.0.0.1", PORT_HTTP1), timeout=10) as s:
         s.sendall(req.encode())
         resp = b""
         while b"\r\n\r\n" not in resp:
@@ -125,6 +130,11 @@ def main():
     try:
         cli("init")
         cfg_file = localappdata / "quicrelease" / "quicrelease.toml"
+        cfg_text = cfg_file.read_text(encoding="utf-8")
+        cfg_text = (cfg_text.replace("127.0.0.1:12900", f"127.0.0.1:{PORT_HTTP1}")
+                    .replace("127.0.0.1:12901", f"127.0.0.1:{PORT_CONTROL}")
+                    .replace("127.0.0.1:12903", f"127.0.0.1:{PORT_H3}"))
+        cfg_file.write_text(cfg_text, encoding="utf-8")
         token_file = localappdata / "quicrelease" / "control.token"
         check(cfg_file.exists() and token_file.exists(), "init created config+token")
         token = token_file.read_text().strip()
@@ -137,7 +147,7 @@ def main():
         procs.append(serve)
 
         def control_get(path, with_token=True):
-            req = urllib.request.Request(f"http://127.0.0.1:12901{path}")
+            req = urllib.request.Request(f"http://127.0.0.1:{PORT_CONTROL}{path}")
             if with_token:
                 req.add_header("Authorization", f"Bearer {token}")
             try:
@@ -213,7 +223,7 @@ def main():
         cli("activate", "p1ws", "v1")
         ws_roundtrip()
 
-        r = subprocess.run([str(H3GET), "127.0.0.1:12903", "p1test.example.com:12903", "/"],
+        r = subprocess.run([str(H3GET), f"127.0.0.1:{PORT_H3}", f"p1test.example.com:{PORT_H3}", "/"],
                            capture_output=True, text=True, timeout=30)
         check(r.returncode == 0 and "P1 v2" in r.stdout, "http3 static serves current version (v2 after toggle)")
 
