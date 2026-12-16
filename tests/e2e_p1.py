@@ -213,6 +213,17 @@ def main():
         check(status == 200 and payload["upstream"] == "echo-upstream-18080", "proxy echo upstream reached")
         check(payload["headers"].get("x-forwarded-for") == "127.0.0.1", "proxy XFF stripped+reset to peer")
         check(payload["headers"].get("x-forwarded-host") == "p1echo.example.com", "proxy XFH set")
+        # multiple Set-Cookie headers from the upstream must survive the proxy
+        with socket.create_connection(("127.0.0.1", PORT_HTTP1), timeout=10) as s:
+            s.sendall(b"GET /cookies HTTP/1.1\r\nHost: p1echo.example.com\r\nConnection: close\r\n\r\n")
+            raw = b""
+            while b"\r\n\r\n" not in raw:
+                chunk = s.recv(4096)
+                if not chunk:
+                    break
+                raw += chunk
+        n_cookie = raw.lower().count(b"set-cookie:")
+        check(n_cookie == 2, f"proxy preserves multiple Set-Cookie headers (got {n_cookie})")
 
         ws_echo = subprocess.Popen([sys.executable, str(ROOT / "tests" / "ws_echo_upstream.py"), "18081"],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

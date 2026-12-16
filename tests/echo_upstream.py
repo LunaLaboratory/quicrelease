@@ -24,6 +24,9 @@ class Handler(BaseHTTPRequestHandler):
         data = json.dumps(payload).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        # two Set-Cookie headers: a proxy must NOT collapse them into one
+        self.send_header("Set-Cookie", "echo_a=1; Path=/")
+        self.send_header("Set-Cookie", "echo_b=2; Path=/")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)

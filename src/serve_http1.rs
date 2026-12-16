@@ -295,7 +295,8 @@ async fn ws_passthrough(
             ) {
                 continue;
             }
-            h.insert(k.clone(), v.clone());
+            // append: 複数の Set-Cookie を保持する
+            h.append(k.clone(), v.clone());
         }
         let mut r = Response::new(StreamBody::from_any_body(resp.into_body()));
         *r.status_mut() = status;

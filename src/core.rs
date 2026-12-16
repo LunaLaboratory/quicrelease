@@ -654,7 +654,8 @@ async fn handle_proxy(
         if is_hop_by_hop(&name) || name.starts_with("x-forwarded-") || name == "host" {
             continue;
         }
-        req_headers.insert(k.clone(), v.clone());
+        // append: 同名ヘッダ (Cookie 等) の複数値を潰さない
+        req_headers.append(k.clone(), v.clone());
     }
     if preserve_host {
         if let Ok(v) = HeaderValue::from_str(&host_header) {
@@ -697,7 +698,8 @@ async fn handle_proxy(
         if is_hop_by_hop(&name) {
             continue;
         }
-        headers.insert(k.clone(), v.clone());
+        // append: Set-Cookie は複数行が正常なため、同名ヘッダを置換しない
+        headers.append(k.clone(), v.clone());
     }
     if method == Method::HEAD {
         return CoreResponse {
